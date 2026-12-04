@@ -99,7 +99,7 @@ def header(cur):
 <a class="hd-ic" href="tel:{PHONE_TEL}" aria-label="Позвонить">{ic("tel")}</a>
 <button class="hd-ic burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="drawer">{ic("menu")}</button></div></div></header>
 <div class="drawer" id="drawer" hidden><div class="dr-in"><button class="hd-ic dr-x" type="button" data-close aria-label="Закрыть меню">{ic("x")}</button>
-<nav aria-label="Меню">{"".join(f'<a href="{u}">{t}</a>' for u, t in [("/", "Главная")] + NAV + [("/goroda/", "Города и районы"), ("/voprosy/", "Вопросы")])}</nav>
+<nav aria-label="Меню">{"".join(f'<a href="{u}">{t}</a>' for u, t in [("/", "Главная")] + NAV + [("/goroda/", "Города и районы"), ("/voprosy/", "Вопросы"), ("/prilozhenie/", "Скачать приложение")])}</nav>
 <div class="dr-b">{tel_a()}{wa_a(WA_HELLO)}</div></div></div>'''
 
 def footer():
@@ -110,7 +110,8 @@ def footer():
 <div class="ft-g">
 <div class="ft-c ft-b">{logo()}<p>Санитарная служба: дезинфекция, дезинсекция и дератизация в Алматы и по всему Казахстану.</p>
 <p><a class="ft-tel" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a><br><a href="{wa()}" target="_blank" rel="noopener">WhatsApp</a></p>
-<p>{E(COMPANY["address"])}</p></div>
+<p>{E(COMPANY["address"])}</p>
+<a class="btn btn-k btn-s ft-app" href="/prilozhenie/" data-install>Скачать приложение</a></div>
 <div class="ft-c"><p class="ft-h">Вредители</p>{pests}</div>
 <div class="ft-c"><p class="ft-h">Услуги</p>{svcs}<a href="/ceny/">Цены</a></div>
 <div class="ft-c"><p class="ft-h">Алматы</p>{dists}<a href="/goroda/">Другие города</a></div>
@@ -282,7 +283,7 @@ def og_text(path):
     return {"": ("Дезинфекция", "Алматы и весь Казахстан", f"от {fmt(MIN_GEL)} ₸"), "ceny": ("Цены", "Прайс и калькулятор", f"от {fmt(MIN_GEL)} ₸"),
             "uslugi": ("Все услуги", "Санитарная служба в Алматы", f"от {fmt(MIN_GEL)} ₸"), "licenziya": ("Лицензии", "Минздрав РК", ""),
             "o-kompanii": ("О компании", "Санитарная служба в Алматы", ""), "kontakty": ("Контакты", PHONE_DISPLAY, ""),
-            "voprosy": ("Вопросы", "Цены, подготовка, безопасность", ""), "goroda": ("Города", "Алматы и весь Казахстан", "")}.get(k, (BRAND, "Санитарная служба", ""))
+            "voprosy": ("Вопросы", "Цены, подготовка, безопасность", ""), "prilozhenie": ("Приложение", "Sanitex на вашем телефоне", ""), "goroda": ("Города", "Алматы и весь Казахстан", "")}.get(k, (BRAND, "Санитарная служба", ""))
 def og_img(path):
     f = f"/assets/og/{og_slug(path)}.jpg"
     return V(f) if (ROOT / f.lstrip("/")).exists() else "/assets/og.png?v=1"
@@ -310,6 +311,7 @@ def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=
 <meta name="geo.region" content="KZ-75"><meta name="geo.placename" content="Алматы">
 <link rel="icon" href="{V("/assets/favicon.ico")}" sizes="any"><link rel="icon" href="{V("/assets/favicon-32.png")}" type="image/png"><link rel="apple-touch-icon" href="{V("/assets/apple-touch-icon.png")}">
 <link rel="manifest" href="/site.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="{BRAND}"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/assets/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/unbounded-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS_MIN}</style>
@@ -582,6 +584,18 @@ def build_misc():
     body = hero_inner("Вопросы и ответы", "Цены, подготовка, безопасность, лицензия и работа с организациями.", [("/voprosy/", "Вопросы")], f"короче всего: цены от {fmt(MIN_GEL)} ₸, лицензия № {LICENSES[0]['no']}, Алматы и весь Казахстан, звонок или WhatsApp {PHONE_DISPLAY}.".capitalize(), WA_HELLO)
     body += sec("", faq_html(allq)); body += sec("Как подготовиться к обработке", rows_html(PREP)); body += cta()
     page("/voprosy/", f"Вопросы о дезинфекции и дезинсекции — {BRAND}", "Ответы Sanitex: сколько стоит вызвать СЭС в Алматы, как подготовить квартиру, нужна ли повторная обработка, безопасно ли для детей.", body, ld=[faq_ld(allq)], cr=[("/voprosy/", "Вопросы")], prio="0.5")
+    # приложение
+    body = hero_inner("Приложение Sanitex", "Установите приложение на телефон: иконка Sanitex на главном экране, онлайн-менеджер, цены и вызов специалиста в одно касание. Бесплатно, без Play Market и App Store.", [("/prilozhenie/", "Приложение")],
+                      "приложение ставится прямо с сайта за пару секунд и почти не занимает места. Внутри всё, что на сайте: прайс, калькулятор, ИИ-менеджер, звонок и WhatsApp.", WA_HELLO)
+    body = body.replace('<div class="bt">', f'<div class="bt"><button class="btn btn-g" type="button" data-install>Установить приложение</button>', 1)
+    body += sec("Как установить", '''<div class="ap"><div class="ap-i"><h3 class="h3">Android</h3><p>Нажмите «Установить приложение» выше и подтвердите. Если кнопка не сработала: откройте меню браузера Chrome и выберите «Установить приложение» или «Добавить на главный экран».</p></div>
+<div class="ap-i"><h3 class="h3">iPhone</h3><p>Откройте сайт в Safari, нажмите кнопку «Поделиться» внизу экрана и выберите «На экран Домой», затем «Добавить».</p></div>
+<div class="ap-i"><h3 class="h3">Компьютер</h3><p>В Chrome или Edge нажмите значок установки в адресной строке справа или выберите в меню «Установить Sanitex».</p></div></div>''')
+    body += sec("Что внутри", rows_html(["Онлайн-менеджер: ответит на вопросы и посчитает цену", "Прайс и калькулятор стоимости", "Звонок и WhatsApp в одно касание", "Все вредители, услуги, лицензии и контакты", "Открывается быстро, последние страницы доступны даже без интернета"]))
+    body += cta()
+    page("/prilozhenie/", f"Приложение Sanitex — дезинфекция в Алматы", "Установите приложение Sanitex на телефон: онлайн-менеджер, цены, калькулятор, звонок и WhatsApp. Бесплатно, прямо с сайта, без Play Market.", body, cr=[("/prilozhenie/", "Приложение")], prio="0.4")
+    body = hero_inner("Нет подключения к интернету", "Проверьте связь и обновите страницу. Позвонить можно и без интернета.", [], f"телефон и WhatsApp {PHONE_DISPLAY}.", WA_HELLO)
+    page("/offline/", f"Нет связи — {BRAND}", "Нет подключения к интернету. Позвоните Sanitex по телефону или откройте страницу позже, когда связь восстановится.", body, noindex=True)
     # 404
     body = hero_inner("Страница не найдена", "Возможно, адрес изменился. Найдите нужную услугу через поиск или напишите нам.", [], f"Все услуги — на странице <a href=\"/uslugi/\">услуг</a>, цены — на странице <a href=\"/ceny/\">цен</a>.", WA_HELLO)
     body = body.replace('<div class="kr">', f'{search_html(False)}<div class="kr">', 1)
@@ -600,12 +614,44 @@ def search_index():
             {"n": "СЭС Алматы — главная", "s": "", "u": "/", "k": "сэс санэпидстанция санэпидемстанция санстанция ses вызвать сэс алматы"}]
     return json.dumps(idx, ensure_ascii=False, separators=(",", ":"))
 
+SW_JS = """const C = "sanitex-__VER__";
+const CORE = ["/", "/offline/", "/ceny/", "/assets/app.js", "/assets/chat.json", "/assets/img/logo-44.webp", "/assets/img/logo-88.webp", "/assets/favicon-32.png"];
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
+  if (r.mode === "navigate") {
+    e.respondWith(fetch(r).then((res) => { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); return res; })
+      .catch(() => caches.match(r).then((m) => m || caches.match("/offline/"))));
+    return;
+  }
+  if (u.pathname.startsWith("/assets/")) {
+    e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; })));
+  }
+});
+"""
+
 def build_files():
     sm = "".join(f"<url><loc>{SITE_URL}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>" for p, pr in SITEMAP)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
-    (DIST / "site.webmanifest").write_text(json.dumps({"name": BRAND, "short_name": BRAND, "start_url": "/", "display": "browser", "background_color": "#ffffff", "theme_color": "#ffffff",
-        "icons": [{"src": V("/assets/icon-192.png"), "sizes": "192x192", "type": "image/png"}, {"src": V("/assets/icon-512.png"), "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), encoding="utf-8")
+    ic = lambda f, sz, purpose="any": {"src": V(f), "sizes": sz, "type": "image/png", "purpose": purpose}
+    (DIST / "site.webmanifest").write_text(json.dumps({
+        "id": "/", "name": f"{BRAND} — санитарная служба", "short_name": BRAND, "lang": "ru",
+        "description": "Дезинфекция, дезинсекция и дератизация в Алматы и по всему Казахстану: цены, онлайн-менеджер, звонок и WhatsApp.",
+        "start_url": "/?source=app", "scope": "/", "display": "standalone", "orientation": "portrait",
+        "background_color": "#ffffff", "theme_color": "#ffffff", "categories": ["business", "lifestyle"],
+        "icons": [ic("/assets/icon-192.png", "192x192"), ic("/assets/icon-512.png", "512x512"),
+                  ic("/assets/icon-maskable-192.png", "192x192", "maskable"), ic("/assets/icon-maskable-512.png", "512x512", "maskable")],
+        "shortcuts": [{"name": "Онлайн-менеджер", "short_name": "Менеджер", "url": "/?chat=1"},
+                      {"name": "Цены и калькулятор", "short_name": "Цены", "url": "/ceny/"},
+                      {"name": "Уничтожение тараканов", "short_name": "Тараканы", "url": "/unichtozhenie-tarakanov/"},
+                      {"name": "Уничтожение клопов", "short_name": "Клопы", "url": "/unichtozhenie-klopov/"}]},
+        ensure_ascii=False), encoding="utf-8")
+    # service worker: страницы — сначала сеть, без сети — из кеша или страница «нет связи»; файлы — из кеша
+    ver = hashlib.md5("".join(V(f) for f in ["/assets/app.js", "/assets/img/logo-44.webp", "/assets/favicon-32.png"]).encode() + TODAY.encode()).hexdigest()[:8]
+    (DIST / "sw.js").write_text(SW_JS.replace("__VER__", ver), encoding="utf-8")
     L = [f"# {BRAND} — санитарная служба (sanitex.kz)", "",
          f"> {BRAND} ({COMPANY['legal']}, БИН {COMPANY['bin']}) — дезинфекция, дезинсекция, дератизация, фумигация, озонирование и обработка участков. Основной город — Алматы, работаем по всему Казахстану.", "",
          "## Контакты", f"- Телефон и WhatsApp: {PHONE_DISPLAY}", f"- Адрес: {COMPANY['address']}", f"- Сайт: {SITE_URL}/", "",

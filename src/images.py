@@ -52,6 +52,10 @@ for S, n in [(32, "favicon-32.png"), (192, "icon-192.png"), (512, "icon-512.png"
     badge(S, 0.04 if S == 32 else 0.09).save(R / "assets" / n)
 full = Image.new("RGBA", (180, 180), (255, 255, 255, 255)); t = ls.copy(); t.thumbnail((140, 140), Image.LANCZOS); full.paste(t, ((180 - t.width) // 2, (180 - t.height) // 2), t)
 full.convert("RGB").save(R / "assets" / "apple-touch-icon.png")
+for S in (192, 512):  # maskable: знак в безопасной зоне, фон на весь квадрат
+    m = Image.new("RGBA", (S, S), (255, 255, 255, 255)); k = S * 0.56 / max(ls.size)
+    t = ls.resize((round(ls.width * k), round(ls.height * k)), Image.LANCZOS); m.paste(t, ((S - t.width) // 2, (S - t.height) // 2), t)
+    m.convert("RGB").save(R / "assets" / f"icon-maskable-{S}.png")
 badge(48, 0.04).save(R / "assets" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 print("ok")
 

@@ -185,6 +185,27 @@
   };
   $$("[data-chat]").forEach(function (b) { b.addEventListener("click", openChat); });
 
+  if (/[?&]chat=1/.test(location.search)) setTimeout(openChat, 300);
+
+  /* приложение: установка с сайта */
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var deferred = null, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (standalone) $$("[data-install]").forEach(function (b) { b.hidden = true; });
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", function () { deferred = null; $$("[data-install]").forEach(function (b) { b.hidden = true; }); });
+  $$("[data-install]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      if (deferred) {
+        e.preventDefault(); deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; });
+      } else if (b.tagName === "BUTTON") {
+        var t = $(ios ? ".ap-i:nth-child(2)" : ".ap-i:first-child");
+        if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("ap-on"); setTimeout(function () { t.classList.remove("ap-on"); }, 2200); }
+      }
+    });
+  });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+
   /* конверсии: ссылки, созданные скриптом */
   document.addEventListener("click", function (e) {
     var l = e.target.closest && e.target.closest("a.calc-w, .srch-e a");
