@@ -98,7 +98,7 @@ button,input,select{font:inherit;color:inherit}
 .cr ol{display:flex;flex-wrap:wrap;gap:6px;font-size:var(--f13);color:var(--mu)}
 .cr li+li::before{content:"/";margin-right:6px;color:#a3aaa1}
 .cr a{text-decoration:none}.cr a:hover{color:var(--g);text-decoration:underline}
-.pa{border:1px solid var(--ln);border-radius:var(--r);padding:20px 22px;margin-top:18px}
+.pa{border:1px solid var(--ln);border-radius:var(--r);padding:20px 22px;margin-top:18px;background:#fff}
 .pa-h{font-family:"Unbounded",system-ui,sans-serif;font-size:var(--f17);margin-bottom:8px!important}
 .pa li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:var(--f15)}
 .pa li b{white-space:nowrap;color:var(--g)}
@@ -347,3 +347,12 @@ body.chat-on{overflow:hidden}
 .srch input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* узоры */
+.hero,.ph{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:62%;background:url(/assets/img/uzor-svetlyy.webp) 0 0/760px auto repeat;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to right,#000 20%,transparent 95%);mask-image:linear-gradient(to right,#000 20%,transparent 95%)}
+.ph::before{content:"";position:absolute;right:0;top:0;width:560px;height:560px;background:url(/assets/img/uzor-ugol.webp) right top/contain no-repeat;z-index:-1;pointer-events:none}
+.cta{position:relative;isolation:isolate;overflow:hidden}
+.cta::before{content:"";position:absolute;left:0;top:0;bottom:0;width:70%;background:url(/assets/img/uzor-polosa.webp) left center/auto 100% no-repeat;z-index:-1;pointer-events:none;opacity:.55}
+.bz{background:var(--ink) url(/assets/img/uzor-temnyy.webp) center/640px repeat}
+@media (max-width:720px){.hero::before{width:100%;background-size:520px auto}.ph::before{width:300px;height:300px}.cta::before{width:100%}}

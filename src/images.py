@@ -46,3 +46,21 @@ for S, n in [(32, "favicon-32.png"), (180, "apple-touch-icon.png"), (192, "icon-
 c = Image.new("RGBA", (48, 48), (0, 0, 0, 0)); t = ls.copy(); t.thumbnail((48, 48), Image.LANCZOS); c.paste(t, ((48 - t.width) // 2, (48 - t.height) // 2), t)
 c.save(R / "assets" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 print("ok")
+
+# узоры: белый фон -> прозрачность, линии одного цвета; тёмный — затемняем линии
+from PIL import ImageChops
+def lines_alpha(src, out, width, strength, color=(46, 115, 32)):
+    im = Image.open(src).convert("L")
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    a = ImageChops.invert(im).point(lambda v: 0 if v < 40 else min(255, int((v - 40) * 1.35 * strength)))
+    rgba = Image.new("RGBA", im.size, color + (0,)); rgba.putalpha(a)
+    rgba.save(OUT / out, "WEBP", quality=90, method=6)
+U = SRC / "uzory"
+if U.exists():
+    lines_alpha(U / "ugol.png", "uzor-ugol.webp", 800, 0.33)
+    lines_alpha(U / "polosa.png", "uzor-polosa.webp", 1500, 0.45)
+    lines_alpha(U / "svetlyy.png", "uzor-svetlyy.webp", 900, 0.32)
+    d = Image.open(U / "temnyy.png").convert("RGB").resize((1000, 1000), Image.LANCZOS)
+    bg = Image.new("RGB", d.size, (13, 17, 12))
+    Image.blend(bg, d, 0.75).save(OUT / "uzor-temnyy.webp", "WEBP", quality=82, method=6)
+    print("uzory ok")

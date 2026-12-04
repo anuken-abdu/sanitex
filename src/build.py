@@ -221,7 +221,7 @@ def cta(msg=WA_HELLO, title="Расскажите, кто беспокоит —
 def search_html(big=True):
     return f'''<form class="srch{" srch-l" if big else ""}" role="search" action="/uslugi/" onsubmit="return false">
 <label class="sr" for="q">Поиск по услугам</label>{ic("search")}
-<input id="q" name="q" type="search" autocomplete="off" placeholder="Кто беспокоит? Клопы, плесень, крысы" aria-controls="q-r" aria-autocomplete="list">
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Кто беспокоит? Например, клопы" aria-controls="q-r" aria-autocomplete="list">
 <ul class="srch-r" id="q-r" role="listbox" hidden></ul></form>'''
 
 # ---------------------------------------------------------------- schema
@@ -604,7 +604,7 @@ def main():
     DIST.mkdir()
     shutil.copytree(ROOT / "assets", DIST / "assets")
     (DIST / "assets" / "app.js").write_text((ROOT / "src" / "app.js").read_text(encoding="utf-8"), encoding="utf-8")
-    CSS_MIN = minify(CSS)
+    CSS_MIN = re.sub(r'url\((/assets/img/[^)]+)\)', lambda m: f'url({V(m.group(1))})', minify(CSS))
     import struct
     b = (ROOT / "assets/img/logo-44.webp").read_bytes()
     # ширина логотипа из заголовка webp (VP8X / VP8L / VP8)
