@@ -106,6 +106,80 @@
     upd();
   }
 
+
+  /* онлайн-менеджер: /api/chat (ИИ), без ключа или при сбое — встроенный автоответчик (/assets/chat.json) */
+  var TEL = window.__T || "", chat, list, fab = $(".fab"), hist = [], SV = [], CT = {}, loaded = null;
+  var loadData = function () {
+    if (!loaded) loaded = fetch("/assets/chat.json").then(function (r) { return r.json(); })
+      .then(function (d) { SV = d.sv || []; CT = d.t || {}; return SV; }).catch(function () { loaded = null; return SV; });
+    return loaded;
+  };
+  var ct = function (k, o) { return String(CT[k] || "").replace(/\{(\w+)\}/g, function (m, x) { return o && o[x] != null ? o[x] : m; }); };
+  var FB = [[/цен|стоим|сколько|прайс|тенге|₸|тг\b|дорого|расч[её]т/i, "price"], [/лиценз|документ|сертификат|разрешен/i, "lic"],
+    [/безопас|дет|ребен|ребён|кошк|собак|животн|беремен|запах|аллерг/i, "safe"], [/подготов|что сделать перед|убрать перед/i, "prep"],
+    [/повтор|контрол|второй раз|ещё раз|еще раз/i, "again"], [/город|астан|шымкент|караганд|область|район|выезж|талгар|каскелен|конаев/i, "area"],
+    [/договор|юрлиц|тоо|ип\b|компани|организац|кафе|ресторан|склад|haccp|хассп/i, "biz"], [/когда|время|быстро|срочно|сегодня|завтра|приед/i, "time"]];
+  var scroll = function () { list.scrollTop = list.scrollHeight; };
+  var add = function (t, who) { var d = document.createElement("div"); d.className = "msg " + (who || ""); d.textContent = t; list.appendChild(d); scroll(); return d; };
+  var lastQ = function () { for (var i = hist.length - 1; i >= 0; i--) if (hist[i].role === "user") return hist[i].content; return ""; };
+  var findSv = function (q) { var low = q.toLowerCase().replace(/ё/g, "е"); return SV.filter(function (s) { return s.k && new RegExp(s.k, "i").test(low); }); };
+  var bySlug = function (x) { for (var i = 0; i < SV.length; i++) if (SV[i].s === x) return SV[i]; return null; };
+  var actions = function (svs) {
+    var q = lastQ(), box = document.createElement("div"); box.className = "msg-a";
+    (svs || []).slice(0, 3).forEach(function (s) { var a = document.createElement("a"); a.className = "sv"; a.href = s.u; a.textContent = s.n; box.appendChild(a); });
+    var tel = document.createElement("a"); tel.href = "tel:" + TEL; tel.textContent = ct("call") || "Позвонить";
+    var w = document.createElement("a"); w.className = "wa"; w.href = WA + encodeURIComponent("Здравствуйте! " + (q ? (ct("q") || "Вопрос") + ": " + q : "Нужна обработка.")); w.target = "_blank"; w.rel = "noopener"; w.textContent = ct("wa") || "В WhatsApp";
+    tel.addEventListener("click", function () { if (typeof window.gtag_report_conversion === "function") window.gtag_report_conversion(); });
+    w.addEventListener("click", function () { if (typeof window.gtag_report_wa === "function") window.gtag_report_wa(); });
+    box.appendChild(tel); box.appendChild(w); list.appendChild(box); scroll();
+  };
+  var pickSv = function (t) { var out = [], m, re = /\[\[([a-z0-9-]+)\]\]/g; while ((m = re.exec(t))) { var s = bySlug(m[1]); if (s && out.indexOf(s) < 0) out.push(s); } return out; };
+  var strip = function (t) { return t.replace(/\s*\[\[[a-z0-9-]*\]\]/g, "").replace(/\*\*/g, "").replace(/[ \t]+$/gm, "").trim(); };
+  var local = function (q) {
+    var hit = findSv(q);
+    for (var j = 0; j < FB.length; j++) if (FB[j][0].test(q)) return { t: ct(FB[j][1]), s: hit };
+    if (hit.length) return { t: ct("svc", { d: hit[0].d }), s: hit };
+    return { t: ct("def"), s: [] };
+  };
+  var reply = function (t, svs) { add(t); hist.push({ role: "assistant", content: t }); actions(svs); };
+  var busy = false;
+  var ask = function (q) {
+    q = (q || "").trim(); if (!q || busy) return; busy = true;
+    var qa = $(".chat-q", chat); if (qa) qa.hidden = true;
+    add(q, "u"); hist.push({ role: "user", content: q });
+    var w = add(ct("typing") || "Печатает…", "t");
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+    var done = function () { busy = false; };
+    var fallback = function () { clearTimeout(to); loadData().then(function () { w.remove(); var a = local(q); reply(a.t, a.s); done(); }); };
+    Promise.all([loadData(), fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: hist.slice(-16), page: location.pathname }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })])
+      .then(function (res) {
+        var d = res[1]; if (!d || !d.text) throw 0;
+        clearTimeout(to); w.remove();
+        var svs = pickSv(d.text); if (!svs.length) svs = findSv(q).slice(0, 2);
+        reply(strip(d.text) || ct("def"), svs); done();
+      }).catch(fallback);
+  };
+  var closeChat = function () { chat.hidden = true; if (fab) fab.hidden = false; document.body.classList.remove("chat-on"); var b = $("[data-chat]"); if (b) b.focus(); };
+  var buildChat = function () {
+    var t = $("#chat-t"); if (!t) return false;
+    document.body.appendChild(t.content.cloneNode(true));
+    chat = $("#chat"); list = $(".chat-l", chat);
+    $("[data-chat-x]", chat).addEventListener("click", closeChat);
+    $(".chat-f", chat).addEventListener("submit", function (e) { e.preventDefault(); var i = this.elements.q; ask(i.value); i.value = ""; });
+    $$(".chat-q button", chat).forEach(function (b) { b.addEventListener("click", function () { ask(b.textContent); }); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && chat && !chat.hidden) closeChat(); });
+    loadData().then(function () { add(ct("hi") || "Здравствуйте! Чем помочь?"); });
+    return true;
+  };
+  var openChat = function () {
+    if (!chat && !buildChat()) return;
+    chat.hidden = false; if (fab) fab.hidden = true; document.body.classList.add("chat-on");
+    setTimeout(function () { var i = $("input", chat); if (i && window.innerWidth > 720) i.focus(); }, 50);
+  };
+  $$("[data-chat]").forEach(function (b) { b.addEventListener("click", openChat); });
+
   /* конверсии: ссылки, созданные скриптом */
   document.addEventListener("click", function (e) {
     var l = e.target.closest && e.target.closest("a.calc-w, .srch-e a");

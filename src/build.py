@@ -30,14 +30,19 @@ def tel_a(cls="btn btn-k", label="Позвонить"):
 
 ICONS = {
     "tel": '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
-    "wa": '<path d="M3 21l1.7-4.9A9 9 0 1 1 8 19.6z"/><path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1.1-1.6-2.1-1-1 .8a5.3 5.3 0 0 1-2.6-2.6l.8-1-1-2.1z"/>',
+    "head": '<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><path d="M4 13a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 13a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z"/><path d="M18 17c0 2-2 3-5 3h-1"/><circle cx="12" cy="10" r="2.6"/><path d="M8.8 16.2a4.2 4.2 0 0 1 6.4 0"/>',
+    "send": '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
     "search": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>', "x": '<path d="M6 6l12 12M18 6L6 18"/>',
     "up": '<path d="M12 19V5M5 12l7-7 7 7"/>', "back": '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>', "doc": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     "pin": '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 }
-def ic(n): return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS[n]}</g></svg>'
+WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+def ic(n):
+    if n == "wa": return f'<svg class="i i-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="{WA_PATH}"/></svg>'
+    return _ic(n)
+def _ic(n): return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS[n]}</g></svg>'
 
 # ---------------------------------------------------------------- цены
 ROOMY = {"tarakany", "klopy", "blohi", "muravi", "mol", "kozheed", "mokricy", "cheshuynicy", "muhi", "krysy", "myshi"}
@@ -115,10 +120,21 @@ def footer():
 <p class="ft-dev">Разработка и продвижение <a href="{DEV[1]}" target="_blank" rel="noopener">{DEV[0]}</a></p></div>
 </div></footer>'''
 
+CHAT_Q = ["Сколько стоит обработка квартиры?", "Как избавиться от клопов?", "Безопасно ли для детей?", "Нужна обработка для кафе"]
 def floats(inner):
     back = f'<button class="fl-b" type="button" data-back aria-label="Назад">{ic("back")}</button>' if inner else ""
-    return (f'<div class="fl">{back}<button class="fl-b fl-up" type="button" data-up aria-label="Наверх" hidden>{ic("up")}</button></div>'
-            f'<div class="mb">{tel_a("mb-b mb-k")}{wa_a(WA_HELLO, "mb-b mb-g", "WhatsApp")}</div>')
+    q = "".join(f'<button type="button">{E(x)}</button>' for x in CHAT_Q)
+    return (f'''<div class="fl">{back}<button class="fl-b fl-up" type="button" data-up aria-label="Наверх" hidden>{ic("up")}</button></div>
+<div class="fab"><a class="fab-b fab-wa" href="{wa()}" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">{ic("wa")}</a>
+<a class="fab-b fab-tel" href="tel:{PHONE_TEL}" aria-label="Позвонить {PHONE_DISPLAY}">{ic("tel")}</a>
+<button class="fab-b fab-chat" type="button" data-chat aria-label="Онлайн-менеджер: задать вопрос">{ic("head")}<span>Менеджер</span></button></div>
+<template id="chat-t"><section class="chat" id="chat" role="dialog" aria-label="Онлайн-менеджер {BRAND}">
+<div class="chat-h"><span class="chat-av">{ic("head")}</span><span class="chat-n"><b>Менеджер {BRAND}</b><small>ИИ-консультант, отвечает сразу</small></span><button class="chat-x" type="button" data-chat-x aria-label="Закрыть чат">{ic("x")}</button></div>
+<div class="chat-l" aria-live="polite"></div>
+<div class="chat-q">{q}</div>
+<form class="chat-f"><label class="sr" for="cq">Ваш вопрос</label><input id="cq" name="q" autocomplete="off" placeholder="Напишите вопрос" maxlength="600"><button type="submit" aria-label="Отправить">{ic("send")}</button></form>
+<a class="chat-w" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}<span>Написать специалисту в WhatsApp</span></a>
+</section></template>''')
 
 def crumbs(cr):
     if not cr: return ""
@@ -285,7 +301,7 @@ def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=
 </main>
 {footer()}
 {floats(path != "/")}
-<script>window.__S={SEARCH_JSON};window.__P={PRICE_JSON};window.__W="{WA_NUMBER}"</script>
+<script>window.__S={SEARCH_JSON};window.__P={PRICE_JSON};window.__W="{WA_NUMBER}";window.__T="{PHONE_TEL}"</script>
 <script src="{V("/assets/app.js")}" defer></script>
 </body>
 </html>'''
@@ -598,6 +614,8 @@ def main():
     SEARCH_JSON = search_index()
     PRICE_JSON = json.dumps({"t": [t["p"] for t in TARIFFS], "n": [t["name"] for t in TARIFFS], "s": SIZES}, ensure_ascii=False, separators=(",", ":"))
     build_home(); build_pests(); build_services(); build_objects(); build_geo(); build_misc(); build_files()
+    from chat import build_chat
+    build_chat(ROOT, DIST, globals())
     print(f"ok: {len(SITEMAP)} страниц в sitemap")
 
 if __name__ == "__main__":
