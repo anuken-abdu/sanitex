@@ -34,17 +34,25 @@ def clear(im):
             r, g, b, a = px[x, y]; m = min(r, g, b)
             if m > 235: px[x, y] = (r, g, b, 0)
             elif m > 200: px[x, y] = (r, g, b, int(255 * (235 - m) / 35))
-    return im.crop(im.getbbox())
+    return im.crop(im.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox())
 lw = clear(Image.open(SRC / "logo-wide.png")); ls = clear(Image.open(SRC / "logo-square.png"))
 for H in (44, 88):
     lw.resize((round(lw.width * H / lw.height), H), Image.LANCZOS).save(OUT / f"logo-{H}.webp", "WEBP", quality=92, method=6)
 lw.save(OUT / "logo.png")
-for S, n in [(32, "favicon-32.png"), (180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")]:
-    c = Image.new("RGBA", (S, S), (255, 255, 255, 0 if S == 32 else 255)); pad = 0 if S == 32 else S // 10
-    t = ls.copy(); t.thumbnail((S - 2 * pad, S - 2 * pad), Image.LANCZOS); c.paste(t, ((S - t.width) // 2, (S - t.height) // 2), t)
-    c.save(R / "assets" / n)
-c = Image.new("RGBA", (48, 48), (0, 0, 0, 0)); t = ls.copy(); t.thumbnail((48, 48), Image.LANCZOS); c.paste(t, ((48 - t.width) // 2, (48 - t.height) // 2), t)
-c.save(R / "assets" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+# иконка вкладки: знак на белом скруглённом квадрате — виден и в тёмной теме браузера
+from PIL import ImageDraw
+def badge(S, pad_k=0.12, radius_k=0.22):
+    big = S * 4
+    c = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    ImageDraw.Draw(c).rounded_rectangle((0, 0, big - 1, big - 1), radius=int(big * radius_k), fill=(255, 255, 255, 255))
+    pad = int(big * pad_k); k = (big - 2 * pad) / max(ls.size); t = ls.resize((round(ls.width * k), round(ls.height * k)), Image.LANCZOS)
+    c.paste(t, ((big - t.width) // 2, (big - t.height) // 2), t)
+    return c.resize((S, S), Image.LANCZOS)
+for S, n in [(32, "favicon-32.png"), (192, "icon-192.png"), (512, "icon-512.png")]:
+    badge(S, 0.04 if S == 32 else 0.09).save(R / "assets" / n)
+full = Image.new("RGBA", (180, 180), (255, 255, 255, 255)); t = ls.copy(); t.thumbnail((140, 140), Image.LANCZOS); full.paste(t, ((180 - t.width) // 2, (180 - t.height) // 2), t)
+full.convert("RGB").save(R / "assets" / "apple-touch-icon.png")
+badge(48, 0.04).save(R / "assets" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 print("ok")
 
 # узоры: белый фон -> прозрачность, линии одного цвета; тёмный — затемняем линии

@@ -286,7 +286,7 @@ def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=
 <meta property="og:image" content="{SITE_URL}/assets/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="geo.region" content="KZ-75"><meta name="geo.placename" content="Алматы">
-<link rel="icon" href="/assets/favicon.ico" sizes="any"><link rel="icon" href="{V("/assets/favicon-32.png")}" type="image/png"><link rel="apple-touch-icon" href="{V("/assets/apple-touch-icon.png")}">
+<link rel="icon" href="{V("/assets/favicon.ico")}" sizes="any"><link rel="icon" href="{V("/assets/favicon-32.png")}" type="image/png"><link rel="apple-touch-icon" href="{V("/assets/apple-touch-icon.png")}">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/unbounded-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -582,7 +582,7 @@ def build_files():
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
     (DIST / "site.webmanifest").write_text(json.dumps({"name": BRAND, "short_name": BRAND, "start_url": "/", "display": "browser", "background_color": "#ffffff", "theme_color": "#ffffff",
-        "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), encoding="utf-8")
+        "icons": [{"src": V("/assets/icon-192.png"), "sizes": "192x192", "type": "image/png"}, {"src": V("/assets/icon-512.png"), "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), encoding="utf-8")
     L = [f"# {BRAND} — санитарная служба (sanitex.kz)", "",
          f"> {BRAND} ({COMPANY['legal']}, БИН {COMPANY['bin']}) — дезинфекция, дезинсекция, дератизация, фумигация, озонирование и обработка участков. Основной город — Алматы, работаем по всему Казахстану.", "",
          "## Контакты", f"- Телефон и WhatsApp: {PHONE_DISPLAY}", f"- Адрес: {COMPANY['address']}", f"- Сайт: {SITE_URL}/", "",
