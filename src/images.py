@@ -58,7 +58,7 @@ def lines_alpha(src, out, width, strength, color=(46, 115, 32)):
 U = SRC / "uzory"
 if U.exists():
     lines_alpha(U / "ugol.png", "uzor-ugol.webp", 800, 0.33)
-    lines_alpha(U / "polosa.png", "uzor-polosa.webp", 1500, 0.45)
+    lines_alpha(U / "polosa.png", "uzor-polosa.webp", 1500, 0.8)
     lines_alpha(U / "svetlyy.png", "uzor-svetlyy.webp", 900, 0.32)
     d = Image.open(U / "temnyy.png").convert("RGB").resize((1000, 1000), Image.LANCZOS)
     bg = Image.new("RGB", d.size, (13, 17, 12))

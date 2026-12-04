@@ -161,11 +161,14 @@
         reply(strip(d.text) || ct("def"), svs); done();
       }).catch(fallback);
   };
-  var closeChat = function () { chat.hidden = true; if (fab) fab.hidden = false; document.body.classList.remove("chat-on"); var b = $("[data-chat]"); if (b) b.focus(); };
+  /* кнопка «Назад» телефона закрывает чат, а не уводит с сайта */
+  var hideChat = function () { if (!chat || chat.hidden) return; chat.hidden = true; if (fab) fab.hidden = false; document.body.classList.remove("chat-on"); var b = $("[data-chat]"); if (b) b.focus(); };
+  var closeChat = function () { if (history.state && history.state.chat) history.back(); else hideChat(); };
+  window.addEventListener("popstate", function () { if (!(history.state && history.state.chat)) hideChat(); });
   var buildChat = function () {
     var t = $("#chat-t"); if (!t) return false;
     document.body.appendChild(t.content.cloneNode(true));
-    chat = $("#chat"); list = $(".chat-l", chat);
+    chat = $("#chat"); chat.hidden = true; list = $(".chat-l", chat);
     $("[data-chat-x]", chat).addEventListener("click", closeChat);
     $(".chat-f", chat).addEventListener("submit", function (e) { e.preventDefault(); var i = this.elements.q; ask(i.value); i.value = ""; });
     $$(".chat-q button", chat).forEach(function (b) { b.addEventListener("click", function () { ask(b.textContent); }); });
@@ -175,7 +178,9 @@
   };
   var openChat = function () {
     if (!chat && !buildChat()) return;
+    if (!chat.hidden) return;
     chat.hidden = false; if (fab) fab.hidden = true; document.body.classList.add("chat-on");
+    try { if (!(history.state && history.state.chat)) history.pushState({ chat: 1 }, ""); } catch (e) {}
     setTimeout(function () { var i = $("input", chat); if (i && window.innerWidth > 720) i.focus(); }, 50);
   };
   $$("[data-chat]").forEach(function (b) { b.addEventListener("click", openChat); });

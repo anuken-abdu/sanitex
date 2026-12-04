@@ -353,6 +353,7 @@ body.chat-on{overflow:hidden}
 .hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:62%;background:url(/assets/img/uzor-svetlyy.webp) 0 0/760px auto repeat;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to right,#000 20%,transparent 95%);mask-image:linear-gradient(to right,#000 20%,transparent 95%)}
 .ph::before{content:"";position:absolute;right:0;top:0;width:560px;height:560px;background:url(/assets/img/uzor-ugol.webp) right top/contain no-repeat;z-index:-1;pointer-events:none}
 .cta{position:relative;isolation:isolate;overflow:hidden}
-.cta::before{content:"";position:absolute;left:0;top:0;bottom:0;width:70%;background:url(/assets/img/uzor-polosa.webp) left center/auto 100% no-repeat;z-index:-1;pointer-events:none;opacity:.55}
+.cta{padding-top:112px}
+.cta::before{content:"";position:absolute;left:0;right:0;top:0;height:88px;background:url(/assets/img/uzor-polosa.webp) left top/auto 88px no-repeat;z-index:-1;pointer-events:none}
 .bz{background:var(--ink) url(/assets/img/uzor-temnyy.webp) center/640px repeat}
-@media (max-width:720px){.hero::before{width:100%;background-size:520px auto}.ph::before{width:300px;height:300px}.cta::before{width:100%}}
+@media (max-width:720px){.hero::before{width:100%;background-size:520px auto;opacity:.55}.ph::before{width:260px;height:260px;opacity:.7}.cta{padding-top:96px}.cta::before{height:72px;background-size:auto 72px}}
