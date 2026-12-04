@@ -264,6 +264,28 @@ def conv_js():
     if GADS_WA_LABEL: s += f"function gtag_report_wa(){{if(typeof gtag==='function')gtag('event','conversion',{{'send_to':'{GADS_ID}/{GADS_WA_LABEL}'}});}}"
     return s + "</script>\n"
 
+# превью-баннер для каждой страницы: крупное слово + короткая строка + цена
+OGL = []
+def og_slug(path): return "home" if path == "/" else path.strip("/").replace("/", "--")
+def og_text(path):
+    k = path.strip("/")
+    for p in PESTS:
+        if k == p["slug"]: return p["name"], ("Выведение в Алматы" if k.startswith("vyvedenie") else "Уничтожение в Алматы"), from_txt(p)
+    for x in SERVICES:
+        if k == x["slug"]: return x.get("short", x["name"]), "Алматы и весь Казахстан", from_txt(x["price"])
+    for o in OBJECTS:
+        if k == o[0]: return o[1], "Дезинсекция и дезинфекция", (f"от {fmt(MIN_GRID)} ₸" if o[0] in ("obrabotka-kvartiry", "obrabotka-doma", "obrabotka-avtotransporta") else BIZ_FROM)
+    for d in DISTRICTS:
+        if k == f"almaty/{d[0]}": return d[1].replace(" район", ""), "район Алматы, дезинфекция", f"от {fmt(MIN_GEL)} ₸"
+    for c in CITIES:
+        if k == f"goroda/{c[0]}": return c[1], "Дезинфекция и дезинсекция", f"от {fmt(MIN_GRID)} ₸"
+    return {"": ("Дезинфекция", "Алматы и весь Казахстан", f"от {fmt(MIN_GEL)} ₸"), "ceny": ("Цены", "Прайс и калькулятор", f"от {fmt(MIN_GEL)} ₸"),
+            "uslugi": ("Все услуги", "Санитарная служба в Алматы", f"от {fmt(MIN_GEL)} ₸"), "licenziya": ("Лицензии", "Минздрав РК", ""),
+            "o-kompanii": ("О компании", "Санитарная служба в Алматы", ""), "kontakty": ("Контакты", PHONE_DISPLAY, ""),
+            "voprosy": ("Вопросы", "Цены, подготовка, безопасность", ""), "goroda": ("Города", "Алматы и весь Казахстан", "")}.get(k, (BRAND, "Санитарная служба", ""))
+def og_img(path):
+    f = f"/assets/og/{og_slug(path)}.jpg"
+    return V(f) if (ROOT / f.lstrip("/")).exists() else "/assets/og.png?v=1"
 def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=None):
     url = SITE_URL + path
     graph = [org(), {"@type": "WebSite", "@id": SITE_URL + "/#site", "url": SITE_URL + "/", "name": BRAND, "inLanguage": "ru", "publisher": {"@id": ORG_ID}}]
@@ -283,7 +305,7 @@ def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_KZ"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE_URL}/assets/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="{SITE_URL}{og_img(path)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="geo.region" content="KZ-75"><meta name="geo.placename" content="Алматы">
 <link rel="icon" href="{V("/assets/favicon.ico")}" sizes="any"><link rel="icon" href="{V("/assets/favicon-32.png")}" type="image/png"><link rel="apple-touch-icon" href="{V("/assets/apple-touch-icon.png")}">
@@ -312,7 +334,8 @@ def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=
     out = DIST / "404.html" if path == "/404.html" else DIST / path.strip("/") / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc, encoding="utf-8")
-    if not noindex: SITEMAP.append((path, prio))
+    if not noindex:
+        SITEMAP.append((path, prio)); OGL.append([og_slug(path), *og_text(path)])
 
 def hero_inner(h1, lead, cr, short, btn_msg, aside=""):
     return f'''<section class="ph"><div class="w">{crumbs(cr)}<div class="ph-g{" ph-2" if aside else ""}"><div>
@@ -616,6 +639,7 @@ def main():
     build_home(); build_pests(); build_services(); build_objects(); build_geo(); build_misc(); build_files()
     from chat import build_chat
     build_chat(ROOT, DIST, globals())
+    (ROOT / "src" / "og_list.json").write_text(json.dumps(OGL, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"ok: {len(SITEMAP)} страниц в sitemap")
 
 if __name__ == "__main__":
