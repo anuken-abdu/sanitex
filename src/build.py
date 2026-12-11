@@ -207,8 +207,8 @@ def lic_html():
 
 def reviews_html():
     if not REVIEWS: return ""
-    items = "".join(f'<blockquote class="rv-i"><p>{E(r["text"])}</p><footer>{E(r["name"])}{", " + E(r["where"]) if r.get("where") else ""}</footer></blockquote>' for r in REVIEWS)
-    return sec("Отзывы клиентов", f'<div class="rv">{items}</div>', sid="otzyvy")
+    items = "".join(f'<blockquote class="rv-i"><p>{E(r["text"])}</p><footer>{E(r["name"])}{f'<span>{E(r["where"])}</span>' if r.get("where") else ""}</footer></blockquote>' for r in REVIEWS)
+    return sec("Отзывы клиентов", f'<div class="rv">{items}</div>', sid="otzyvy", sub="Ответы клиентов в WhatsApp, когда мы спрашиваем, как обстановка после обработки.")
 
 def geo_html(cur=""):
     d = "".join(f'<a href="/almaty/{s}/"{" aria-current=page" if cur == s else ""}>{E(n)}</a>' for s, n, *_ in DISTRICTS)
