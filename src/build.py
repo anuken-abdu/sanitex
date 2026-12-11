@@ -639,6 +639,8 @@ self.addEventListener("fetch", (e) => {
 def build_files():
     sm = "".join(f"<url><loc>{SITE_URL}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>" for p, pr in SITEMAP)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
+    # подтверждение Google Search Console — не удалять
+    (DIST / "google99b361064e6172ac.html").write_text("google-site-verification: google99b361064e6172ac.html", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /stats/\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
     # панель статистики (не индексируется, в карту сайта не входит)
     (DIST / "stats").mkdir(parents=True, exist_ok=True)
