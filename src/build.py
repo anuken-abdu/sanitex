@@ -252,12 +252,13 @@ def minify(s):
     return re.sub(r"\s*([{};,>])\s*", r"\1", s).replace(";}", "}")
 LOGO_W = 0
 def gtag():
-    if not TAG_ID: return ""
-    if TAG_ID.startswith("GTM-"):
-        return (f'<script async src="https://www.googletagmanager.com/gtm.js?id={TAG_ID}"></script>\n'
-                "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>\n")
-    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={TAG_ID}"></script>\n'
-            f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{TAG_ID}');</script>\n")
+    # можно несколько тегов через запятую: контейнер рекламы и контейнер аналитики
+    ids = [x.strip() for x in TAG_ID.split(",") if x.strip()]
+    if not ids: return ""
+    out = "".join(f'<script async src="https://www.googletagmanager.com/gtm.js?id={i}"></script>\n' if i.startswith("GTM-")
+                  else f'<script async src="https://www.googletagmanager.com/gtag/js?id={i}"></script>\n' for i in ids)
+    cfg = "".join(f"gtag('config','{i}');" for i in ids if not i.startswith("GTM-"))
+    return out + f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());{cfg}</script>\n"
 def conv_js():
     if not (GADS_ID and GADS_LABEL): return ""
     s = ("<script>function gtag_report_conversion(url){var d=false;var cb=function(){if(d)return;d=true;if(typeof(url)!='undefined'){window.location=url;}};"

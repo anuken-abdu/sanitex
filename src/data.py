@@ -13,7 +13,7 @@ WA_HELLO = "Здравствуйте! Нужна обработка."
 DEV = ("Anuken.kz", "https://www.anuken.kz")
 
 # аналитика: тег Google (контейнер GTM-… или G-…) и конверсия «звонок» Google Ads — вписать и пересобрать
-TAG_ID = ""
+TAG_ID = "GTM-W8FC4WQS,GTM-KPD92TV4"  # Google Реклама, Google Аналитика
 GADS_ID = ""; GADS_LABEL = ""; GADS_WA_LABEL = ""
 GSC_META = ""   # код подтверждения Google Search Console (meta), если нужен
 
