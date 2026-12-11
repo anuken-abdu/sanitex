@@ -65,6 +65,7 @@ h1,h2{font-family:Geologica,system-ui,sans-serif;font-weight:600;margin:0;letter
 <div class="lg"><span style="--c:#0e0e0e">Посетители</span><span style="--c:#8ad66c">Звонки и WhatsApp</span></div></section>
 <div class="g2"><section class="card"><h2>Откуда пришли</h2><ul class="tl" id="src"></ul></section><section class="card"><h2>Города</h2><ul class="tl" id="city"></ul></section></div>
 <div class="g2"><section class="card"><h2>Устройства</h2><ul class="tl" id="dev"></ul><h2 style="margin-top:18px">Модели</h2><ul class="tl" id="os"></ul></section><section class="card"><h2>Страницы входа</h2><ul class="tl" id="page"></ul></section></div>
+<div class="g2" style="margin-top:18px"><section class="card"><h2>Ключи рекламы: переходы</h2><ul class="tl" id="kw"></ul></section><section class="card"><h2>Ключи рекламы: звонки и WhatsApp</h2><ul class="tl" id="kwl"></ul></section></div>
 <section class="card" style="margin-top:18px"><h2>Последние действия</h2><div class="tw"><table class="ev"><thead><tr><th>Время</th><th>Событие</th><th>Устройство</th><th>Откуда</th><th>Источник</th><th>Страница</th></tr></thead><tbody id="ev"></tbody></table></div></section>
 </main></div>
 <script>
@@ -107,10 +108,10 @@ h1,h2{font-family:Geologica,system-ui,sans-serif;font-weight:600;margin:0;letter
       $("kpi").innerHTML = [["pv", "Посетители", 1], ["call", "Звонки", 1], ["wa", "WhatsApp", 0], ["chat", "Чат", 0], ["app", "Приложение", 0], ["ret", "Вернулись", 0]]
         .map(function (k) { return '<div class="k' + (k[2] ? " y" : "") + '"><b>' + fmt(t[k[0]]) + "</b><span>" + k[1] + "</span></div>"; }).join("");
       chart(j.daily || []);
-      ["src", "city", "dev", "os", "page"].forEach(function (k) { list(k, ((j.top || {})[k] || []).map(function (r) { return k === "page" ? [pname(r[0]), r[1]] : r; })); });
+      ["src", "city", "dev", "os", "page", "kw", "kwl"].forEach(function (k) { list(k, ((j.top || {})[k] || []).map(function (r) { return k === "page" ? [pname(r[0]), r[1]] : r; })); });
       $("ev").innerHTML = (j.ev || []).length ? j.ev.map(function (e) {
         var d = new Date(e.ts).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-        return '<tr><td class="t">' + d + '</td><td><span class="tag ' + esc(e.t) + '">' + (LBL[e.t] || e.t) + (e.t === "pv" && e.n > 1 ? " " + e.n + "-й" : "") + "</span></td><td>" + esc(e.dev) + "</td><td>" + esc(e.city) + "</td><td>" + esc(e.src) + "</td><td>" + esc(pname(e.p)) + "</td></tr>";
+        return '<tr><td class="t">' + d + '</td><td><span class="tag ' + esc(e.t) + '">' + (LBL[e.t] || e.t) + (e.t === "pv" && e.n > 1 ? " " + e.n + "-й" : "") + "</span></td><td>" + esc(e.dev) + "</td><td>" + esc(e.city) + "</td><td>" + esc(e.src) + (e.kw ? "<br><small>" + esc(e.kw) + "</small>" : "") + "</td><td>" + esc(pname(e.p)) + "</td></tr>";
       }).join("") : '<tr><td colspan="6" class="empty">Пока нет данных</td></tr>';
       $("upd").textContent = "Обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     }).catch(function () {});

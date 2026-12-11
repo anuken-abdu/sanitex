@@ -39,20 +39,20 @@ async function period(from, n, title) {
   const ds = []; for (let i = from + n - 1; i >= from; i--) ds.push(day(i));
   const cmds = [];
   for (const d of ds) cmds.push(["HGETALL", "d:" + d]);
-  for (const k of ["src", "city", "dev", "os"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
+  for (const k of ["src", "city", "dev", "os", "kw", "kwl"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
   const r = await redis(cmds);
   if (!r) return NO_DB;
   let i = 0; const t = {};
   for (const _ of ds) { const o = obj(r[i++]); for (const k in o) t[k] = (t[k] || 0) + o[k]; }
   const sums = {};
-  for (const k of ["src", "city", "dev", "os"]) { sums[k] = {}; for (const _ of ds) { const o = obj(r[i++]); for (const x in o) sums[k][x] = (sums[k][x] || 0) + o[x]; } }
+  for (const k of ["src", "city", "dev", "os", "kw", "kwl"]) { sums[k] = {}; for (const _ of ds) { const o = obj(r[i++]); for (const x in o) sums[k][x] = (sums[k][x] || 0) + o[x]; } }
   const head = n === 1 ? `<b>${title}, ${ruDate(ds[0])}</b>` : `<b>${title}</b>  ${ruDate(ds[0])} — ${ruDate(ds[ds.length - 1])}`;
   const line = (lab, v) => `${lab}: <b>${v || 0}</b>`;
   const out = [head, "",
     line("Посетители", t.pv) + (t.ret ? `, из них вернулись ${t.ret}` : ""),
     line("Нажали «Позвонить»", t.call), line("Нажали WhatsApp", t.wa), line("Открыли чат", t.chat), line("Установили приложение", t.app)];
   const list = (lab, o) => { const tp = top(o, 4); if (tp.length) out.push("", `<b>${lab}</b>`, ...tp.map(([k, v]) => `${esc(k)}: ${v}`)); };
-  list("Откуда", sums.src); list("Города", sums.city); list("Устройства", sums.dev); list("Модели", sums.os);
+  list("Откуда", sums.src); list("Города", sums.city); list("Устройства", sums.dev); list("Модели", sums.os); list("Ключи рекламы: переходы", sums.kw); list("Ключи рекламы: звонки и WhatsApp", sums.kwl);
   return out.join("\n");
 }
 
@@ -75,7 +75,7 @@ async function last() {
   if (!ev.length) return "Визитов пока не было.";
   const tm = (ts) => new Date(ts).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   return ["<b>Последние визиты</b>", ""].concat(ev.map((e) =>
-    `<b>${tm(e.ts)}</b>  ${LABEL[e.t] || e.t}\n${esc([e.dev, e.city].filter(Boolean).join(", "))}\n${esc(e.src)}, страница ${esc(e.p)}${e.n > 1 ? `, ${e.n}-й визит` : ""}`
+    `<b>${tm(e.ts)}</b>  ${LABEL[e.t] || e.t}\n${esc([e.dev, e.city].filter(Boolean).join(", "))}\n${esc(e.src)}${e.kw ? ` (ключ: ${esc(e.kw)})` : ""}, страница ${esc(e.p)}${e.n > 1 ? `, ${e.n}-й визит` : ""}`
   ).join("\n\n")).join("\n");
 }
 

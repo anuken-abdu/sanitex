@@ -65,6 +65,10 @@ module.exports = async (req, res) => {
     const rr = await redis(isAd ? [["SISMEMBER", "ban", aip], ["INCR", "adip:" + day0 + ":" + aip], ["EXPIRE", "adip:" + day0 + ":" + aip, 172800]] : [["SISMEMBER", "ban", aip]]);
     if (rr) { banned = +rr[0] === 1; adN = isAd ? +rr[1] || 0 : 0; }
   }
+  // ключевое слово Google Рекламы (из суффикса ссылки кампании: utm_term={keyword}&mt={matchtype})
+  const MT = { e: "точное", p: "фразовое", b: "широкое" };
+  const kw = s(String(q.utm_term || "").replace(/[+\[\]"]/g, " ").replace(/\s+/g, " ").trim().toLowerCase(), 80);
+  const kwLine = kw ? `Ключ: ${kw}` + (MT[q.mt] ? ` (${MT[q.mt]})` : "") : "";
   const lines = [
     `<b>${LABEL[t]}</b> — ${s(process.env.SITE_NAME || "sanitex.kz", 40)}`,
     `Устройство: ${kind}`,
@@ -72,6 +76,7 @@ module.exports = async (req, res) => {
     `Система: ${s([D.osVer(ua, b.ov), D.browser(ua)].filter(Boolean).join(", "), 60)}`,
     where ? `Откуда: ${s(where, 60)}` : "",
     `Источник: ${s(source(b.r, q, OWN), 90)}`,
+    kwLine,
     `Страница: ${s(b.p || "/", 120)}`,
     b.n > 1 ? `Заходит уже ${Math.min(+b.n || 0, 999)}-й раз` : (t === "pv" ? "Первый визит" : ""),
     b.d ? `На сайте: ${Math.round(Math.min(+b.d || 0, 7200) / 6) / 10} мин` : "",
@@ -89,8 +94,10 @@ module.exports = async (req, res) => {
       for (const [k, v] of [["dev", kind], ["os", s(mdl, 60)], ["src", s(src, 60)], ["city", s(city || "Неизвестно", 40)], ["page", s(b.p || "/", 100)]])
         cmds.push(["HINCRBY", k + ":" + day, v, 1], ["EXPIRE", k + ":" + day, ttl]);
       if (+b.n > 1) cmds.push(["HINCRBY", "d:" + day, "ret", 1]);
+      if (kw) cmds.push(["HINCRBY", "kw:" + day, kw, 1], ["EXPIRE", "kw:" + day, ttl]);
     }
-    cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(mdl + ", " + D.browser(ua), 90), city: s(where, 50), src: s(source(b.r, q, OWN), 80), p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999), la: geo(req, "latitude"), lo: geo(req, "longitude") })], ["LTRIM", "ev", 0, 299]);
+    if (kw && (t === "call" || t === "wa")) cmds.push(["HINCRBY", "kwl:" + day, kw, 1], ["EXPIRE", "kwl:" + day, ttl]);
+    cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(mdl + ", " + D.browser(ua), 90), city: s(where, 50), src: s(source(b.r, q, OWN), 80), kw: kw || undefined, p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999), la: geo(req, "latitude"), lo: geo(req, "longitude") })], ["LTRIM", "ev", 0, 299]);
     jobs.push(redis(cmds));
   }
   const list = token ? await chats() : [];

@@ -15,7 +15,7 @@
       if (t === "pv") { if (st.getItem("_h1")) return; st.setItem("_h1", "1"); ls.setItem("_h1n", String((+ls.getItem("_h1n") || 0) + 1)); }
       else { if (sent[t] && Date.now() - sent[t] < 60000) return; sent[t] = Date.now(); }
       var q = {}, u = new URLSearchParams(location.search);
-      ["gclid", "gbraid", "wbraid", "utm_source", "utm_campaign", "source"].forEach(function (k) { var v = u.get(k); if (v) q[k] = v.slice(0, 80); });
+      ["gclid", "gbraid", "wbraid", "utm_source", "utm_campaign", "utm_term", "utm_content", "mt", "source"].forEach(function (k) { var v = u.get(k); if (v) q[k] = v.slice(0, 80); });
       if (t === "pv") st.setItem("_h1q", JSON.stringify({ q: q, r: document.referrer || "" }));
       var first = {}; try { first = JSON.parse(st.getItem("_h1q") || "{}"); } catch (e) {}
       var data = JSON.stringify({ t: t, p: location.pathname, r: first.r || document.referrer || "", q: first.q || q, n: +ls.getItem("_h1n") || 1, d: t === "pv" ? 0 : Math.round((Date.now() - T0) / 1000), m: MDL.slice(0, 60), ov: OV.slice(0, 12), sw: screen.width, sh: screen.height, dpr: window.devicePixelRatio || 1, tp: navigator.maxTouchPoints || 0 });

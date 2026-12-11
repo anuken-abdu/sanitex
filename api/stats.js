@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
   const n = Math.max(1, Math.min(90, parseInt((req.query && req.query.days) || "7", 10) || 7));
   const ds = days(n), cmds = [];
   for (const d of ds) cmds.push(["HGETALL", "d:" + d]);
-  for (const k of ["dev", "os", "src", "city", "page"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
+  for (const k of ["dev", "os", "src", "city", "page", "kw", "kwl"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
   cmds.push(["LRANGE", "ev", 0, 59]);
   try {
     const raw = await redis(cmds);
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
     let i = 0;
     const daily = ds.map((d) => ({ d, ...obj(out[i++]) }));
     const top = {};
-    for (const k of ["dev", "os", "src", "city", "page"]) {
+    for (const k of ["dev", "os", "src", "city", "page", "kw", "kwl"]) {
       const sum = {};
       for (let j = 0; j < ds.length; j++) { const o = obj(out[i++]); for (const key in o) sum[key] = (sum[key] || 0) + o[key]; }
       top[k] = Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 12);
