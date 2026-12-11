@@ -14,7 +14,7 @@ DEV = ("Anuken.kz", "https://www.anuken.kz")
 
 # аналитика: тег Google (контейнер GTM-… или G-…) и конверсия «звонок» Google Ads — вписать и пересобрать
 TAG_ID = "GTM-W8FC4WQS,GTM-KPD92TV4"  # Google Реклама, Google Аналитика
-GADS_ID = ""; GADS_LABEL = ""; GADS_WA_LABEL = ""
+GADS_ID = "AW-18629576471"; GADS_LABEL = "DDJxCLKcsModEJeOo7NF"; GADS_WA_LABEL = ""  # конверсия «звонок»
 GSC_META = ""   # код подтверждения Google Search Console (meta), если нужен
 
 # подтвердить у клиента — тогда появится на сайте
