@@ -4,6 +4,45 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var WA = "https://wa.me/" + (window.__W || "") + "?text=";
 
+
+  /* ---------- отчёт о посетителях (Telegram и панель статистики) ---------- */
+  var API = window.__API || "", T0 = Date.now(), sent = {}, MDL = "", OV = "";
+  try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]).then(function (v) { MDL = (v && v.model) || ""; OV = (v && v.platformVersion) || ""; }).catch(function () {}); } catch (e) {}
+  function hit(t) {
+    try {
+      if (!API || navigator.webdriver) return;
+      var st = window.sessionStorage, ls = window.localStorage;
+      if (t === "pv") { if (st.getItem("_h1")) return; st.setItem("_h1", "1"); ls.setItem("_h1n", String((+ls.getItem("_h1n") || 0) + 1)); }
+      else { if (sent[t] && Date.now() - sent[t] < 60000) return; sent[t] = Date.now(); }
+      var q = {}, u = new URLSearchParams(location.search);
+      ["gclid", "gbraid", "wbraid", "utm_source", "utm_campaign", "source"].forEach(function (k) { var v = u.get(k); if (v) q[k] = v.slice(0, 80); });
+      if (t === "pv") st.setItem("_h1q", JSON.stringify({ q: q, r: document.referrer || "" }));
+      var first = {}; try { first = JSON.parse(st.getItem("_h1q") || "{}"); } catch (e) {}
+      var data = JSON.stringify({ t: t, p: location.pathname, r: first.r || document.referrer || "", q: first.q || q, n: +ls.getItem("_h1n") || 1, d: t === "pv" ? 0 : Math.round((Date.now() - T0) / 1000), m: MDL.slice(0, 60), ov: OV.slice(0, 12), sw: screen.width, sh: screen.height, dpr: window.devicePixelRatio || 1, tp: navigator.maxTouchPoints || 0 });
+      if (navigator.sendBeacon) navigator.sendBeacon(API + "/api/hit/", new Blob([data], { type: "text/plain;charset=UTF-8" }));
+      else fetch(API + "/api/hit/", { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: data, keepalive: true });
+    } catch (e) {}
+  }
+  // визит засчитывается только после действия живого человека: роботы и превью ссылок не попадают в отчёты
+  (function () {
+    var done = false, moves = 0, evs = ["scroll", "pointerdown", "touchstart", "keydown", "mousemove", "wheel"];
+    function human(e) {
+      if (done) return;
+      if (e.type === "mousemove" && ++moves < 4) return;
+      if (e.type === "scroll" && (window.scrollY || 0) < 30) return;
+      if (Date.now() - T0 < 600) return;
+      done = true; evs.forEach(function (n) { window.removeEventListener(n, human, true); });
+      hit("pv");
+    }
+    evs.forEach(function (n) { window.addEventListener(n, human, { capture: true, passive: true }); });
+  })();
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (h.indexOf("tel:") === 0) hit("call"); else if (h.indexOf("wa.me") > -1) hit("wa");
+  }, true);
+  window.addEventListener("appinstalled", function () { hit("app"); });
+
   /* меню */
   var drawer = $("#drawer"), burger = $(".burger");
   if (drawer && burger) {
@@ -179,7 +218,7 @@
   var openChat = function () {
     if (!chat && !buildChat()) return;
     if (!chat.hidden) return;
-    chat.hidden = false; if (fab) fab.hidden = true; document.body.classList.add("chat-on");
+    chat.hidden = false; if (fab) fab.hidden = true; document.body.classList.add("chat-on"); hit("chat");
     try { if (!(history.state && history.state.chat)) history.pushState({ chat: 1 }, ""); } catch (e) {}
     setTimeout(function () { var i = $("input", chat); if (i && window.innerWidth > 720) i.focus(); }, 50);
   };

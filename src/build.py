@@ -287,7 +287,10 @@ def og_text(path):
 def og_img(path):
     f = f"/assets/og/{og_slug(path)}.jpg"
     return V(f) if (ROOT / f.lstrip("/")).exists() else "/assets/og.png?v=1"
+TITLES = {}  # названия страниц для панели статистики
+
 def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=None):
+    TITLES[path] = title.split(" — ")[0].split(" | ")[0]
     url = SITE_URL + path
     graph = [org(), {"@type": "WebSite", "@id": SITE_URL + "/#site", "url": SITE_URL + "/", "name": BRAND, "inLanguage": "ru", "publisher": {"@id": ORG_ID}}]
     if cr: graph.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": t, "item": SITE_URL + u} for i, (u, t) in enumerate([("/", "Главная")] + cr)]})
@@ -325,7 +328,7 @@ def page(path, title, desc, body, ld=(), cr=None, prio="0.7", noindex=False, h1=
 </main>
 {footer()}
 {floats(path != "/")}
-<script>window.__S={SEARCH_JSON};window.__P={PRICE_JSON};window.__W="{WA_NUMBER}";window.__T="{PHONE_TEL}"</script>
+<script>window.__S={SEARCH_JSON};window.__P={PRICE_JSON};window.__W="{WA_NUMBER}";window.__T="{PHONE_TEL}";window.__API="https://sanitex-blond.vercel.app"</script>
 <script src="{V("/assets/app.js")}" defer></script>
 </body>
 </html>'''
@@ -635,7 +638,10 @@ self.addEventListener("fetch", (e) => {
 def build_files():
     sm = "".join(f"<url><loc>{SITE_URL}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>" for p, pr in SITEMAP)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /stats/\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+    # панель статистики (не индексируется, в карту сайта не входит)
+    (DIST / "stats").mkdir(parents=True, exist_ok=True)
+    (DIST / "stats" / "index.html").write_text((ROOT / "src" / "stats.html").read_text(encoding="utf-8").replace("/*PAGES*/{}", json.dumps(TITLES, ensure_ascii=False)), encoding="utf-8")
     ic = lambda f, sz, purpose="any": {"src": V(f), "sizes": sz, "type": "image/png", "purpose": purpose}
     (DIST / "site.webmanifest").write_text(json.dumps({
         "id": "/", "name": f"{BRAND} — санитарная служба", "short_name": BRAND, "lang": "ru",
