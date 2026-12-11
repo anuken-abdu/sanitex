@@ -18,10 +18,12 @@ def save(im, name, widths, ratio=None, q=80, top=0.5):
 def zoom(im, k, cx=0.5, cy=0.5):  # приблизить: k — доля ширины кадра
     w, h = im.size; nw, nh = int(w * k), int(h * k); x = int((w - nw) * cx); y = int((h - nh) * cy)
     return im.crop((x, y, x + nw, y + nh))
-for slug, top, k, cx, cy in [("nursultan", 0.35, 1, .5, .5), ("bakytzhan", 0.5, 1, .5, .5), ("temirlan", 0.5, 0.62, 0.36, 0.42)]:
-    im = Image.open(SRC / f"team-{slug}.jpg")
-    if k < 1: im = zoom(im, k, cx, cy)
-    save(im, f"team-{slug}", [480, 720], ratio=3 / 4, top=top)
+# кадр 3:4 по лицу: ширина головы ≈ половина кадра, глаза на одной высоте у всех
+for slug, cx, eye, head in [("nursultan", 632, 400, 465), ("bakytzhan", 637, 395, 365), ("temirlan", 480, 440, 360)]:
+    im = ImageOps.exif_transpose(Image.open(SRC / f"team-{slug}.jpg")).convert("RGB")
+    cw = round(head / 0.5); ch = round(cw * 4 / 3); x = cx - cw // 2; y = max(0, eye - round(ch * 0.33))
+    y = min(y, im.height - ch); x = max(0, min(x, im.width - cw))
+    save(im.crop((x, y, x + cw, y + ch)), f"team-{slug}", [480, 720])
 save(Image.open(SRC / "hero-photo.jpg"), "hero", [700, 1100, 1400], ratio=5 / 4)
 for i, n in [(3, "licenziya-dezinfekciya-1"), (4, "licenziya-dezinfekciya-2"), (1, "licenziya-yady-1"), (2, "licenziya-yady-2")]:
     save(Image.open(SRC / f"cert-{i}.jpg"), n, [400, 560], ratio=0.71, top=0)
