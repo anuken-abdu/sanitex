@@ -117,7 +117,7 @@ def footer():
 <div class="ft-c"><p class="ft-h">Алматы</p>{dists}<a href="/goroda/">Другие города</a></div>
 </div>
 <div class="ft-l"><p>{E(COMPANY["legal"])}, БИН {COMPANY["bin"]}. Лицензия № {LICENSES[0]["no"]} от {LICENSES[0]["date"]}.</p>
-<p><a href="/licenziya/">Лицензии</a><a href="/o-kompanii/">О компании</a><a href="/voprosy/">Вопросы</a><a href="/kontakty/">Контакты</a></p>
+<p><a href="/licenziya/">Лицензии</a><a href="/o-kompanii/">О компании</a><a href="/voprosy/">Вопросы</a><a href="/kontakty/">Контакты</a><a href="/politika-konfidencialnosti/">Политика конфиденциальности</a></p>
 <p class="ft-dev">Разработка и продвижение <a href="{DEV[1]}" target="_blank" rel="noopener">{DEV[0]}</a></p></div>
 </div></footer>'''
 
@@ -284,7 +284,7 @@ def og_text(path):
     return {"": ("Дезинфекция", "Алматы и весь Казахстан", f"от {fmt(MIN_GEL)} ₸"), "ceny": ("Цены", "Прайс и калькулятор", f"от {fmt(MIN_GEL)} ₸"),
             "uslugi": ("Все услуги", "Санитарная служба в Алматы", f"от {fmt(MIN_GEL)} ₸"), "licenziya": ("Лицензии", "Минздрав РК", ""),
             "o-kompanii": ("О компании", "Санитарная служба в Алматы", ""), "kontakty": ("Контакты", PHONE_DISPLAY, ""),
-            "voprosy": ("Вопросы", "Цены, подготовка, безопасность", ""), "prilozhenie": ("Приложение", "Sanitex на вашем телефоне", ""), "goroda": ("Города", "Алматы и весь Казахстан", "")}.get(k, (BRAND, "Санитарная служба", ""))
+            "voprosy": ("Вопросы", "Цены, подготовка, безопасность", ""), "prilozhenie": ("Приложение", "Sanitex на вашем телефоне", ""), "goroda": ("Города", "Алматы и весь Казахстан", ""), "politika-konfidencialnosti": ("Ваши данные", "Политика конфиденциальности", "")}.get(k, (BRAND, "Санитарная служба", ""))
 def og_img(path):
     f = f"/assets/og/{og_slug(path)}.jpg"
     return V(f) if (ROOT / f.lstrip("/")).exists() else "/assets/og.png?v=1"
@@ -598,6 +598,14 @@ def build_misc():
     body += sec("Что внутри", rows_html(["Онлайн-менеджер: ответит на вопросы и посчитает цену", "Прайс и калькулятор стоимости", "Звонок и WhatsApp в одно касание", "Все вредители, услуги, лицензии и контакты", "Открывается быстро, последние страницы доступны даже без интернета"]))
     body += cta()
     page("/prilozhenie/", f"Приложение Sanitex — дезинфекция в Алматы", "Установите приложение Sanitex на телефон: онлайн-менеджер, цены, калькулятор, звонок и WhatsApp. Бесплатно, прямо с сайта, без Play Market.", body, cr=[("/prilozhenie/", "Приложение")], prio="0.4")
+    # политика конфиденциальности (нужна и для подключения WhatsApp через Meta — ссылку из подвала не убирать)
+    tel_l = f'<a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>'
+    body = hero_inner("Политика конфиденциальности", f"Как {COMPANY['legal']} (Sanitex) получает, использует и хранит данные клиентов и посетителей сайта sanitex.kz.", [("/politika-konfidencialnosti/", "Политика конфиденциальности")],
+                      POLICY_SHORT, WA_HELLO).replace('<h1 class="h1">', '<h1 class="h1 h1-l">', 1)
+    body += sec("", '<div class="lg">' + "".join(
+        f'<h2 class="h3">{E(t)}</h2>' + "".join(rows_html(x) if isinstance(x, list) else f'<p>{E(x).replace(E(PHONE_DISPLAY), tel_l)}</p>' for x in parts) for t, parts in POLICY)
+        + f'<p class="mut">Действует с {POLICY_DATE}.</p></div>')
+    page("/politika-konfidencialnosti/", f"Политика конфиденциальности — {BRAND}", f"Какие данные получает {COMPANY['legal']} (Sanitex), зачем они нужны, как отказаться от рекламных сообщений и удалить свои данные.", body, cr=[("/politika-konfidencialnosti/", "Политика конфиденциальности")], prio="0.2")
     body = hero_inner("Нет подключения к интернету", "Проверьте связь и обновите страницу. Позвонить можно и без интернета.", [], f"телефон и WhatsApp {PHONE_DISPLAY}.", WA_HELLO)
     page("/offline/", f"Нет связи — {BRAND}", "Нет подключения к интернету. Позвоните Sanitex по телефону или откройте страницу позже, когда связь восстановится.", body, noindex=True)
     # 404

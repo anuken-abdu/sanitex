@@ -367,3 +367,8 @@ body.chat-on{overflow:hidden}
 .cta::before{content:"";position:absolute;left:0;right:0;top:0;height:88px;background:url(/assets/img/uzor-polosa.webp) left top/auto 88px no-repeat;z-index:-1;pointer-events:none}
 .bz{background:var(--ink) url(/assets/img/uzor-temnyy.webp) center/640px repeat}
 @media (max-width:720px){.hero::before{width:100%;background-size:520px auto;opacity:.55}.ph::before{width:260px;height:260px;opacity:.7}.cta{padding-top:96px}.cta::before{height:72px;background-size:auto 72px}}
+/* политика конфиденциальности */
+.lg{max-width:860px}.lg .h3{margin:36px 0 12px}.lg .h3:first-child{margin-top:0}.lg p{margin:0 0 12px}.lg .rw{margin:0 0 16px}.lg .mut{margin-top:36px}
+@media (max-width:480px){.h1-l{font-size:min(6.1vw,28px)}}
+.lg a{white-space:nowrap}.ft-l p a{display:inline-block}
+.ft-c a.ft-app{display:inline-flex;align-items:center;justify-content:center;color:#fff;padding:0 18px}
